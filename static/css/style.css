@@ -1,0 +1,373 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f5f8;
+    color: #252a34;
+}
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.header {
+    background: #202b3c;
+    color: white;
+    padding: 18px 0;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+nav {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+.welcome {
+    padding: 30px 0 15px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 18px;
+    margin: 20px 0;
+}
+
+.stat-card,
+.panel {
+    background: white;
+    border-radius: 10px;
+    padding: 22px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.stat-card p {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 0;
+}
+
+.panel {
+    margin: 25px 0;
+}
+
+.panel h2 {
+    margin-top: 0;
+}
+
+.data-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+input,
+select,
+textarea,
+button {
+    padding: 11px;
+    border: 1px solid #d5dbe3;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+textarea {
+    min-height: 45px;
+    resize: vertical;
+}
+
+button {
+    background: #2864dc;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #194db5;
+}
+
+.data-item {
+    padding: 14px;
+    border: 1px solid #e1e5eb;
+    border-radius: 7px;
+    margin-top: 10px;
+    background: #fafbfc;
+}
+
+.data-item button {
+    margin-top: 8px;
+}
+
+.footer {
+    text-align: center;
+    padding: 25px;
+    color: #687386;
+}
+
+@media (max-width: 650px) {
+    .header-content {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    nav {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+/* Карточки записей */
+.data-item {
+    background: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 12px;
+    padding: 18px;
+    margin-top: 14px;
+    transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.data-item:hover {
+    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+}
+
+.data-item strong {
+    display: block;
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.data-item p {
+    margin: 8px 0;
+    line-height: 1.5;
+}
+
+/* Группа кнопок */
+.item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+/* Кнопки действий */
+.item-actions button {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.item-actions button:hover {
+    background: #1d4ed8;
+}
+
+/* Кнопка удаления */
+.item-actions button.danger {
+    background: #dc2626;
+}
+
+.item-actions button.danger:hover {
+    background: #b91c1c;
+}
+
+/* Кнопка выполнения напоминания */
+.item-actions button.complete-reminder {
+    background: #16a34a;
+}
+
+.item-actions button.complete-reminder:hover {
+    background: #15803d;
+}
+
+/* Контейнеры графиков */
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin: 24px 0;
+}
+
+.chart-card {
+    background: #ffffff;
+    padding: 22px;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+    min-width: 0;
+}
+
+.chart-card h3 {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.chart-container {
+    position: relative;
+    height: 300px;
+}
+
+@media (max-width: 800px) {
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .item-actions button {
+        flex: 1 1 auto;
+    }
+}
+/* ==========================================
+   ПРОГНОЗИРОВАНИЕ ТО
+========================================== */
+
+.forecast-vehicle-heading {
+    grid-column: 1 / -1;
+    padding: 15px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.forecast-vehicle-heading h3 {
+    margin-bottom: 8px;
+}
+
+.forecast-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-left: 5px solid #16a34a;
+}
+
+.forecast-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.forecast-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.forecast-normal {
+    border-left-color: #16a34a;
+}
+
+.forecast-status.forecast-normal {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.forecast-warning {
+    border-left-color: #eab308;
+}
+
+.forecast-status.forecast-warning {
+    background: #fef9c3;
+    color: #854d0e;
+}
+
+.forecast-due {
+    border-left-color: #ea580c;
+}
+
+.forecast-status.forecast-due {
+    background: #ffedd5;
+    color: #9a3412;
+}
+
+.forecast-overdue {
+    border-left-color: #dc2626;
+}
+
+.forecast-status.forecast-overdue {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.forecast-main-value {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 5px 0;
+}
+
+.forecast-progress {
+    margin-top: 10px;
+}
+
+.forecast-progress-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 7px;
+    font-size: 14px;
+}
+
+.forecast-progress-track {
+    width: 100%;
+    height: 12px;
+    background: #e5e7eb;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.forecast-progress-fill {
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.3s ease;
+    background: #16a34a;
+}
+
+.forecast-progress-fill.forecast-warning {
+    background: #eab308;
+}
+
+.forecast-progress-fill.forecast-due {
+    background: #ea580c;
+}
+
+.forecast-progress-fill.forecast-overdue {
+    background: #dc2626;
+}
+
+#forecast-message {
+    margin-top: 12px;
+    font-weight: 600;
+}

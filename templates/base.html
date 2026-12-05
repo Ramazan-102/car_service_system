@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Car Service System{% endblock %}</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+<header class="header">
+    <div class="container header-content">
+        <h1>Car Service System</h1>
+
+        <nav>
+            <a href="/">Главная</a>
+            <a href="#vehicles">Автомобиль</a>
+            <a href="#refuelings">Заправки</a>
+            <a href="#maintenance">Обслуживание</a>
+            <a href="#reminders">Напоминания</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    <p>Car Service System — система учёта и обслуживания личного автомобиля</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="/static/js/app.js"></script>
+
+</body>
+</html>

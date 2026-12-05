@@ -1,0 +1,663 @@
+
+{% extends "base.html" %}
+
+{% block title %}Главная — Car Service System{% endblock %}
+
+{% block content %}
+
+<section class="welcome-section">
+    <h2>Панель управления автомобилем</h2>
+    <p>
+        Добро пожаловать в Car Service System!
+        Здесь вы можете управлять автомобилями,
+        учитывать заправки, обслуживание и напоминания.
+    </p>
+</section>
+
+
+<!-- СТАТИСТИКА И ВЫБОР АВТОМОБИЛЯ -->
+
+<section class="content-section">
+    <div class="form-card vehicle-filter-card">
+        <h3>Выбор автомобиля для статистики</h3>
+
+        <div class="form-group">
+            <label for="vehicle-filter">Показывать данные</label>
+
+            <select id="vehicle-filter" name="vehicle-filter">
+                <option value="all"
+                    {% if selected_vehicle_id == "all" %}selected{% endif %}>
+                    Все автомобили
+                </option>
+
+                {% for vehicle in vehicles %}
+                    <option value="{{ vehicle.id }}"
+                        {% if selected_vehicle_id == vehicle.id %}selected{% endif %}>
+                        {{ vehicle.brand }} {{ vehicle.model }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <p id="selected-vehicle-title">
+            {% if selected_vehicle %}
+                Показаны данные автомобиля:
+                {{ selected_vehicle.brand }} {{ selected_vehicle.model }}
+            {% else %}
+                Показаны данные всех автомобилей
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Автомобили</h3>
+            <p class="stat-number" id="vehicle-count">
+                {{ stats.vehicle_count }}
+            </p>
+            <span>Количество автомобилей</span>
+        </div>
+
+        <div class="stat-card">
+            <h3>Заправки</h3>
+            <p class="stat-number" id="refueling-count">
+                {{ stats.refueling_count }}
+            </p>
+            <span>Количество заправок</span>
+        </div>
+
+        <div class="stat-card">
+            <h3>Расходы на ТО</h3>
+            <p class="stat-number" id="maintenance-cost">
+                {{ "%.2f"|format(stats.maintenance_cost) }} ₽
+            </p>
+            <span>Стоимость обслуживания</span>
+        </div>
+
+        <div class="stat-card">
+            <h3>Напоминания</h3>
+            <p class="stat-number" id="reminder-count">
+                {{ stats.reminder_count - stats.completed_reminders }}
+            </p>
+            <span>Ожидают выполнения</span>
+        </div>
+    </div>
+</section>
+
+
+<!-- ГРАФИКИ -->
+
+<section class="charts-section">
+    <h2>Аналитика автомобиля</h2>
+
+    <div class="charts-grid">
+        <div class="chart-card">
+            <h3>Расходы на автомобиль</h3>
+            <p>
+                Сравнение расходов на топливо
+                и техническое обслуживание.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="expense-chart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Расход топлива</h3>
+            <p>
+                Расход топлива в литрах на 100 километров.
+                Для режима «Все автомобили» линии строятся отдельно по каждой машине.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="consumption-chart"></canvas>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ПРОГНОЗИРОВАНИЕ ТО -->
+
+<section class="content-section" id="forecast">
+    <h2>Прогнозирование технического обслуживания</h2>
+
+    <div class="form-card">
+        <h3>Прогноз для выбранного автомобиля</h3>
+
+        <p id="forecast-vehicle-title">
+            {% if selected_vehicle %}
+                {{ selected_vehicle.brand }} {{ selected_vehicle.model }}
+            {% else %}
+                Выберите автомобиль для просмотра прогноза
+            {% endif %}
+        </p>
+
+        <div id="forecast-list" class="records-grid">
+            <p>Загрузка прогнозов...</p>
+        </div>
+
+        <div class="item-actions" style="margin-top: 20px;">
+            <button
+                type="button"
+                id="generate-forecast-reminders"
+                class="primary-button">
+                Создать автоматические напоминания
+            </button>
+        </div>
+
+        <p id="forecast-message"></p>
+    </div>
+</section>
+
+
+<!-- АВТОМОБИЛИ -->
+
+<section class="content-section" id="vehicles">
+    <h2>Мои автомобили</h2>
+
+    <div class="form-card">
+        <h3>Добавить автомобиль</h3>
+
+        <form id="vehicle-form">
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="brand">Марка</label>
+                    <input type="text" id="brand" name="brand"
+                           placeholder="Например, Honda" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="model">Модель</label>
+                    <input type="text" id="model" name="model"
+                           placeholder="Например, Accord" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="year">Год выпуска</label>
+                    <input type="number" id="year" name="year"
+                           min="1886" max="2100" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="vin">VIN-номер</label>
+                    <input type="text" id="vin" name="vin"
+                           maxlength="17" placeholder="17 символов" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="plate_number">Государственный номер</label>
+                    <input type="text" id="plate_number" name="plate_number"
+                           placeholder="А123АА777" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="engine_type">Тип двигателя</label>
+                    <input type="text" id="engine_type" name="engine_type"
+                           placeholder="Бензиновый" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="fuel_type">Тип топлива</label>
+                    <input type="text" id="fuel_type" name="fuel_type"
+                           placeholder="АИ-95" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="vehicle-mileage">Пробег (км)</label>
+                    <input type="number" id="vehicle-mileage" name="mileage"
+                           min="0" required>
+                </div>
+
+            </div>
+
+            <button type="submit" class="primary-button">
+                Добавить автомобиль
+            </button>
+        </form>
+    </div>
+
+    <div class="records-section">
+        <h3>Список автомобилей</h3>
+
+        <div id="vehicles-list" class="records-grid">
+
+            {% for vehicle in vehicles %}
+                <div class="record-card"
+                     data-vehicle-id="{{ vehicle.id }}">
+
+                    <h3>
+                        {{ vehicle.brand }} {{ vehicle.model }}
+                    </h3>
+
+                    <p>Год выпуска: {{ vehicle.year }}</p>
+                    <p>VIN: {{ vehicle.vin }}</p>
+                    <p>Госномер: {{ vehicle.plate_number }}</p>
+                    <p>Двигатель: {{ vehicle.engine_type }}</p>
+                    <p>Топливо: {{ vehicle.fuel_type }}</p>
+                    <p>Пробег: {{ vehicle.mileage }} км</p>
+
+                    <div class="item-actions">
+                        <button type="button"
+                                class="delete-button"
+                                data-action="delete-vehicle"
+                                data-id="{{ vehicle.id }}">
+                            Удалить
+                        </button>
+                    </div>
+                </div>
+            {% else %}
+                <p>Автомобили пока не добавлены.</p>
+            {% endfor %}
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ЗАПРАВКИ -->
+
+<section class="content-section" id="refuelings">
+    <h2>Учёт заправок</h2>
+
+    <div class="form-card">
+        <h3>Добавить заправку</h3>
+
+        <form id="refueling-form">
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="refueling-vehicle">Автомобиль</label>
+
+                    <select id="refueling-vehicle" name="vehicle_id"
+                            class="vehicle-select" required>
+                        <option value="">Выберите автомобиль</option>
+
+                        {% for vehicle in vehicles %}
+                            <option value="{{ vehicle.id }}">
+                                {{ vehicle.brand }} {{ vehicle.model }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="refueling-mileage">Пробег (км)</label>
+                    <input type="number" id="refueling-mileage"
+                           name="mileage" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="liters">Количество топлива (л)</label>
+                    <input type="number" id="liters" name="liters"
+                           min="0.01" step="0.01" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="price_per_liter">Цена за литр (₽)</label>
+                    <input type="number" id="price_per_liter"
+                           name="price_per_liter"
+                           min="0.01" step="0.01" required>
+                </div>
+
+            </div>
+
+            <div class="form-group checkbox-group">
+                <label>
+                    <input type="checkbox" name="is_full_tank"
+                           id="is_full_tank">
+                    Заправка до полного бака
+                </label>
+            </div>
+
+            <button type="submit" class="primary-button">
+                Добавить заправку
+            </button>
+        </form>
+    </div>
+
+    <div class="records-section">
+        <h3>История заправок</h3>
+
+        <div id="refuelings-list" class="records-grid">
+
+            {% for record in refuelings %}
+                <div class="record-card"
+                     data-vehicle-id="{{ record.vehicle_id }}">
+
+                    <h3>
+                        {% for vehicle in vehicles %}
+                            {% if vehicle.id == record.vehicle_id %}
+                                {{ vehicle.brand }} {{ vehicle.model }}
+                            {% endif %}
+                        {% endfor %}
+                    </h3>
+
+                    <p>Дата: {{ record.date[:10] if record.date else "Не указана" }}</p>
+                    <p>Пробег: {{ record.mileage }} км</p>
+                    <p>Топливо: {{ record.liters }} л</p>
+                    <p>Цена за литр: {{ record.price_per_liter }} ₽</p>
+                    <p>Стоимость: {{ "%.2f"|format(record.total_cost) }} ₽</p>
+
+                    <p>
+                        {% if record.is_full_tank %}
+                            Заправка до полного бака
+                        {% else %}
+                            Частичная заправка
+                        {% endif %}
+                    </p>
+
+                    <div class="item-actions">
+                        <button type="button"
+                                class="edit-button"
+                                data-action="edit-refueling"
+                                data-id="{{ record.id }}">
+                            Изменить
+                        </button>
+
+                        <button type="button"
+                                class="delete-button"
+                                data-action="delete-refueling"
+                                data-id="{{ record.id }}">
+                            Удалить
+                        </button>
+                    </div>
+                </div>
+            {% else %}
+                <p>Заправок пока нет.</p>
+            {% endfor %}
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ТЕХНИЧЕСКОЕ ОБСЛУЖИВАНИЕ -->
+
+<section class="content-section" id="maintenance">
+    <h2>Техническое обслуживание и ремонт</h2>
+
+    <div class="form-card">
+        <h3>Добавить запись об обслуживании</h3>
+
+        <form id="maintenance-form">
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="maintenance-vehicle">Автомобиль</label>
+
+                    <select id="maintenance-vehicle" name="vehicle_id"
+                            class="vehicle-select" required>
+                        <option value="">Выберите автомобиль</option>
+
+                        {% for vehicle in vehicles %}
+                            <option value="{{ vehicle.id }}">
+                                {{ vehicle.brand }} {{ vehicle.model }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="maintenance-mileage">Пробег (км)</label>
+                    <input type="number" id="maintenance-mileage"
+                           name="mileage" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="service_type">Вид обслуживания</label>
+                    <input type="text" id="service_type"
+                           name="service_type"
+                           placeholder="Плановое ТО" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="labor_cost">Стоимость работ (₽)</label>
+                    <input type="number" id="labor_cost"
+                           name="labor_cost"
+                           min="0" step="0.01" required>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label for="maintenance-description">Описание работ</label>
+                <textarea id="maintenance-description"
+                          name="description"
+                          rows="4"
+                          placeholder="Опишите выполненные работы"></textarea>
+            </div>
+
+            <button type="submit" class="primary-button">
+                Добавить запись ТО
+            </button>
+        </form>
+    </div>
+
+    <div class="records-section">
+        <h3>История обслуживания</h3>
+
+        <div id="maintenance-list" class="records-grid">
+
+            {% for record in maintenance_records %}
+                <div class="record-card"
+                     data-vehicle-id="{{ record.vehicle_id }}">
+
+                    <h3>
+                        {% for vehicle in vehicles %}
+                            {% if vehicle.id == record.vehicle_id %}
+                                {{ vehicle.brand }} {{ vehicle.model }}
+                            {% endif %}
+                        {% endfor %}
+                    </h3>
+
+                    <p>Дата: {{ record.date[:10] if record.date else "Не указана" }}</p>
+                    <p>Вид работ: {{ record.service_type }}</p>
+                    <p>Пробег: {{ record.mileage }} км</p>
+                    <p>Описание: {{ record.description }}</p>
+                    <p>Работы: {{ "%.2f"|format(record.labor_cost) }} ₽</p>
+
+                    {% if record.replaced_parts %}
+                        <p><strong>Заменённые детали:</strong></p>
+
+                        {% for part in record.replaced_parts %}
+                            <p>
+                                {{ part.name }} —
+                                {{ part.quantity }} шт. ×
+                                {{ "%.2f"|format(part.unit_price) }} ₽
+                            </p>
+                        {% endfor %}
+                    {% endif %}
+
+                    <p>
+                        <strong>
+                            Общая стоимость:
+                            {{ "%.2f"|format(record.total_cost) }} ₽
+                        </strong>
+                    </p>
+
+                    <div class="item-actions">
+                        <button type="button"
+                                class="edit-button"
+                                data-action="edit-maintenance"
+                                data-id="{{ record.id }}">
+                            Изменить
+                        </button>
+
+                        <button type="button"
+                                class="delete-button"
+                                data-action="delete-maintenance"
+                                data-id="{{ record.id }}">
+                            Удалить
+                        </button>
+                    </div>
+                </div>
+            {% else %}
+                <p>Записей об обслуживании пока нет.</p>
+            {% endfor %}
+
+        </div>
+    </div>
+</section>
+
+
+<!-- НАПОМИНАНИЯ -->
+
+<section class="content-section" id="reminders">
+    <h2>Напоминания</h2>
+
+    <div class="form-card">
+        <h3>Создать напоминание</h3>
+
+        <form id="reminder-form">
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="reminder-vehicle">Автомобиль</label>
+
+                    <select id="reminder-vehicle" name="vehicle_id"
+                            class="vehicle-select" required>
+                        <option value="">Выберите автомобиль</option>
+
+                        {% for vehicle in vehicles %}
+                            <option value="{{ vehicle.id }}">
+                                {{ vehicle.brand }} {{ vehicle.model }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="reminder-title">Название</label>
+                    <input type="text" id="reminder-title"
+                           name="title"
+                           placeholder="Замена моторного масла"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="reminder-type">Тип напоминания</label>
+
+                    <select id="reminder-type" name="reminder_type" required>
+                        <option value="maintenance">Техническое обслуживание</option>
+                        <option value="oil_change">Замена масла</option>
+                        <option value="insurance">Страхование</option>
+                        <option value="inspection">Технический осмотр</option>
+                        <option value="other">Другое</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="due_date">Дата выполнения</label>
+                    <input type="date" id="due_date" name="due_date">
+                </div>
+
+                <div class="form-group">
+                    <label for="due_mileage">Плановый пробег (км)</label>
+                    <input type="number" id="due_mileage"
+                           name="due_mileage"
+                           min="0"
+                           placeholder="Например, 90000">
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label for="reminder-description">Описание</label>
+                <textarea id="reminder-description"
+                          name="description"
+                          rows="3"
+                          placeholder="Дополнительная информация"></textarea>
+            </div>
+
+            <button type="submit" class="primary-button">
+                Создать напоминание
+            </button>
+        </form>
+    </div>
+
+    <div class="records-section">
+        <h3>Список напоминаний</h3>
+
+        <div id="reminders-list" class="records-grid">
+
+            {% for record in reminders %}
+                <div class="record-card"
+                     data-vehicle-id="{{ record.vehicle_id }}">
+
+                    <h3>{{ record.title }}</h3>
+
+                    <p>
+                        Автомобиль:
+                        {% for vehicle in vehicles %}
+                            {% if vehicle.id == record.vehicle_id %}
+                                {{ vehicle.brand }} {{ vehicle.model }}
+                            {% endif %}
+                        {% endfor %}
+                    </p>
+
+                    <p>Описание: {{ record.description }}</p>
+                    <p>Тип: {{ record.reminder_type }}</p>
+
+                    <p>
+                        Дата:
+                        {{ record.due_date[:10] if record.due_date else "Не указана" }}
+                    </p>
+
+                    <p>
+                        Плановый пробег:
+                        {{ record.due_mileage if record.due_mileage is not none else "Не указан" }}
+                    </p>
+
+                    <p>
+                        Статус:
+                        {% if record.is_completed %}
+                            Выполнено
+                        {% else %}
+                            Ожидает выполнения
+                        {% endif %}
+                    </p>
+
+                    <div class="item-actions">
+                        {% if not record.is_completed %}
+                            <button type="button"
+                                    class="edit-button"
+                                    data-action="complete-reminder"
+                                    data-id="{{ record.id }}">
+                                Выполнено
+                            </button>
+                        {% endif %}
+
+                        <button type="button"
+                                class="edit-button"
+                                data-action="edit-reminder"
+                                data-id="{{ record.id }}">
+                            Изменить
+                        </button>
+
+                        <button type="button"
+                                class="delete-button"
+                                data-action="delete-reminder"
+                                data-id="{{ record.id }}">
+                            Удалить
+                        </button>
+                    </div>
+                </div>
+            {% else %}
+                <p>Напоминаний пока нет.</p>
+            {% endfor %}
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ДАННЫЕ ДЛЯ JAVASCRIPT -->
+
+<script id="dashboard-data" type="application/json">
+    {{ dashboard_data | tojson }}
+</script>
+
+{% endblock %}
